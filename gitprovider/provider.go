@@ -57,6 +57,13 @@ type IssueLister interface {
 	ListIssues(ctx context.Context, req ListIssuesRequest) (IssuePage, error)
 }
 
+// ReviewLister lists the reviews submitted on a change request (capability
+// ReviewList). A review whose findings live only in its body has no inline
+// threads, so ListThreads alone cannot surface it.
+type ReviewLister interface {
+	ListReviews(ctx context.Context, req PagedCRRequest) (ReviewPage, error)
+}
+
 // ThreadResolver resolves and reopens review threads (capability ResolveThreads).
 type ThreadResolver interface {
 	ResolveThread(ctx context.Context, req ResolveThreadRequest) (Empty, error)
@@ -147,6 +154,7 @@ type BranchManager interface {
 func Implemented(p Provider) Capabilities {
 	var c Capabilities
 	_, c.IssueList = p.(IssueLister)
+	_, c.ReviewList = p.(ReviewLister)
 	_, c.ResolveThreads = p.(ThreadResolver)
 	_, c.FileRead = p.(FileReader)
 	_, c.CodeSearch = p.(CodeSearcher)

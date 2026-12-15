@@ -34,7 +34,7 @@ func New() *Full {
 		IdentityKinds: []gp.IdentityKind{gp.IdentityApp, gp.IdentityBotUser}, CredentialModel: gp.CredentialEphemeral,
 		WebhookScope: gp.WebhookApp, StatusKind: gp.StatusCheckRun,
 		Triggers:           gp.AllTriggerKinds,
-		MultipleIdentities: true, IssueList: true,
+		MultipleIdentities: true, IssueList: true, ReviewList: true,
 		ResolveThreads: true, FileRead: true, CodeSearch: true, Labels: true, ReviewerRequests: true, Assignees: true,
 		Merge: true, RerunChecks: true, Reactions: true, Branches: true, WebhookManagement: true, IdentityDeletion: true, IdentityDescription: true, AccessGrants: true,
 		BatchReview: true, IdempotentWrites: true, HiddenMarkers: true, ForkChangeRequests: true, DraftChangeRequests: true,
@@ -153,6 +153,21 @@ func (f *Full) ListIssues(_ context.Context, req gp.ListIssuesRequest) (gp.Issue
 			end = len(items)
 		}
 		page.Items = items[start:end]
+	}
+	return page, nil
+}
+
+// ListReviews implements gp.ReviewLister.
+func (f *Full) ListReviews(_ context.Context, req gp.PagedCRRequest) (gp.ReviewPage, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	_, x, err := f.cr(req.Target, req.Number)
+	if err != nil {
+		return gp.ReviewPage{}, err
+	}
+	page := gp.ReviewPage{Items: []gp.Review{}}
+	for _, r := range x.reviews {
+		page.Items = append(page.Items, *r)
 	}
 	return page, nil
 }
