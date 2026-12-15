@@ -49,6 +49,7 @@ type cr struct {
 	gp.ChangeRequest
 	files   []gp.ChangedFile
 	threads []*gp.Thread
+	reviews []*gp.Review
 }
 
 type repoState struct {
@@ -117,6 +118,8 @@ func (c *Core) seedRepo(path string, private bool) *repoState {
 		},
 		threads: []*gp.Thread{{ID: "thr-1", Path: "src/main.go", Line: 3, Comments: []gp.Comment{
 			{ID: "c-1", Author: "reader", AuthorKind: gp.ActorUser, Body: "Why not use a constant here?"}}}},
+		reviews: []*gp.Review{{ID: "rev-1", Author: "reader", AuthorKind: gp.ActorUser, State: "changes_requested",
+			Body: "Needs work before this can merge.", CommitSHA: SeedHeadSHA, URL: "https://" + Host + "/" + path + "/pulls/1#review-rev-1"}},
 	}
 	r.issues["7"] = &gp.Issue{Number: "7", Title: "A bug", Body: "It crashes.", State: "open", Author: "octocat", URL: "https://" + Host + "/" + path + "/issues/7"}
 	return r
