@@ -52,6 +52,9 @@ type Want struct {
 	Addressed []gp.AddressVia
 	// CheckConclusion is checked for EventCheck.
 	CheckConclusion string
+	// ReviewState and ReviewCommitSHA are checked for EventReview.
+	ReviewState     string
+	ReviewCommitSHA string
 }
 
 // WebhookCase is one canned delivery and the events it must produce. An empty
@@ -684,6 +687,12 @@ func checkWant(t *testing.T, ev gp.Event, w Want, caps gp.Capabilities) {
 	}
 	if w.CheckConclusion != "" && (ev.Check == nil || ev.Check.Conclusion != w.CheckConclusion) {
 		t.Errorf("check conclusion mismatch: %+v want %q", ev.Check, w.CheckConclusion)
+	}
+	if w.ReviewState != "" && ev.ReviewState != w.ReviewState {
+		t.Errorf("review state = %q, want %q", ev.ReviewState, w.ReviewState)
+	}
+	if w.ReviewCommitSHA != "" && ev.ReviewCommitSHA != w.ReviewCommitSHA {
+		t.Errorf("review commit = %q, want %q", ev.ReviewCommitSHA, w.ReviewCommitSHA)
 	}
 }
 
